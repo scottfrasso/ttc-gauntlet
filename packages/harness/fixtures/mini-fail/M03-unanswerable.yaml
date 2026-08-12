@@ -1,0 +1,13 @@
+id: M03-unanswerable
+category: happy-path
+visible: true
+seed: 103
+timeoutMs: 30000
+turns:
+  - user: "ping"
+  - expectReply: { withinMs: 2000, matching: "THIS-WILL-NEVER-ARRIVE" }
+assertions:
+  - kind: bookings.count
+    equals: 0
+  - kind: sms.userReceived
+    pattern: "THIS-WILL-NEVER-ARRIVE"

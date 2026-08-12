@@ -1,0 +1,434 @@
+/* JankAir — one hand-rolled stylesheet, no UI libraries (Decisions §11).
+   Loud enough to look like a budget airline, plain enough to stay usable:
+   visible labels, real focus rings, sane tab order. */
+
+:root {
+  --jank-orange: #ff5a1f;
+  --jank-purple: #2b1b58;
+  --jank-yellow: #ffd400;
+  --ink: #191426;
+  --muted: #6b6480;
+  --line: #d9d4e4;
+  --bg: #f6f4fb;
+  --danger: #b3261e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+a {
+  color: var(--jank-purple);
+}
+
+:focus-visible {
+  outline: 3px solid var(--jank-purple);
+  outline-offset: 2px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  background: linear-gradient(90deg, var(--jank-purple), var(--jank-orange));
+  color: #fff;
+}
+
+.brand {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.brand span {
+  color: var(--jank-yellow);
+}
+
+.topbar nav a {
+  color: #fff;
+  margin-left: 18px;
+  font-weight: 600;
+}
+
+.shell {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.card,
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 0 rgba(43, 27, 88, 0.06);
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 30px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+.lede {
+  color: var(--muted);
+  margin-top: -8px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 620px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  position: relative;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label,
+.label {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 10px 16px;
+}
+
+button.primary {
+  background: var(--jank-orange);
+  color: #fff;
+  font-weight: 700;
+}
+
+button.secondary {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--jank-purple);
+  font-weight: 600;
+}
+
+button.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+button.secondary.danger {
+  background: #fff;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+button.large,
+a.large {
+  display: inline-block;
+  padding: 14px 22px;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+a.primary.large {
+  background: var(--jank-orange);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+a.secondary.large {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--jank-purple);
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.link {
+  background: none;
+  border: none;
+  color: var(--jank-purple);
+  text-decoration: underline;
+  padding: 4px 0;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.options {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(25, 20, 38, 0.12);
+}
+
+.options button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 8px 12px;
+}
+
+.options button:hover {
+  background: #f1ecff;
+}
+
+/* Date picker */
+.datepicker-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.month-label {
+  font-weight: 700;
+  min-width: 160px;
+  text-align: center;
+}
+
+.weekdays,
+.daygrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.weekdays span {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.day {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 8px 0;
+}
+
+.day.muted {
+  color: var(--muted);
+  background: #faf9fd;
+}
+
+.day.selected {
+  background: var(--jank-purple);
+  color: #fff;
+  font-weight: 700;
+}
+
+.selected-date {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Results */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.flights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flight-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.flight-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.flight-number {
+  font-weight: 800;
+  color: var(--jank-purple);
+}
+
+.flight-times {
+  font-size: 20px;
+}
+
+.flight-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.price {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.price-note,
+.pending,
+.empty {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Banners, errors, overlays */
+.banner {
+  background: var(--jank-yellow);
+  border-left: 6px solid var(--jank-orange);
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.summary p {
+  margin: 4px 0;
+}
+
+.reference {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--jank-purple);
+}
+
+.promo {
+  border: 2px dashed var(--jank-orange);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 18px 0;
+  background: #fff8e8;
+}
+
+.promo-kicker {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--jank-purple);
+}
+
+.toast {
+  margin: 10px 0 0;
+  font-weight: 600;
+  color: var(--jank-purple);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(25, 20, 38, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.overlay-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 520px;
+  width: 100%;
+}
+
+.overlay-card.centered {
+  text-align: center;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 12px;
+  border: 5px solid var(--line);
+  border-top-color: var(--jank-orange);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding-bottom: 32px;
+}

@@ -1,0 +1,11 @@
+id: bad-unknown-field
+category: happy-path
+visible: true
+seed: 42
+timeoutMs: 1000
+oops: true
+turns:
+  - user: "hello"
+assertions:
+  - kind: bookings.count
+    equals: 0

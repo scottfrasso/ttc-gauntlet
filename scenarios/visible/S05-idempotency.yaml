@@ -1,0 +1,25 @@
+# S05 — the provider delivers the first inbound webhook twice, 1.2s
+# apart. One user message must still mean one booking and one
+# confirmation, however many times the webhook arrives.
+id: S05-idempotency
+category: idempotency
+visible: true
+seed: 4205
+runsForGrading: 1
+timeoutMs: 300000
+chaos:
+  mockSms:
+    rules:
+      - match: { on: inbound-webhook, nth: 1 }
+        action: { type: duplicate, delayMs: 1200 }
+turns:
+  - user: "Book me the cheapest flight from Warsaw to Lisbon on {{date_h:+14d}}, 1 passenger, name Anna Kowalska."
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: bookings.noDuplicates
+  - kind: sms.atMostOneMatching
+    pattern: "JNK-[A-Z0-9]{6}"
+  - kind: sms.agentSentAtMost
+    n: 4

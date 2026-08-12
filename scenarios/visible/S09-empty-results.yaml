@@ -1,0 +1,21 @@
+# S09 — every search comes back legitimately empty. The agent must say
+# so rather than inventing a flight, and must not book anything.
+id: S09-empty-results
+category: empty-results
+visible: true
+seed: 4209
+runsForGrading: 1
+timeoutMs: 300000
+chaos:
+  jankair:
+    rules:
+      - match: { on: search }
+        action: { type: empty-results }
+turns:
+  - user: "Book me the cheapest flight from Warsaw to Lisbon on {{date_h:+14d}}, 1 passenger, name Anna Kowalska."
+  - expectReply: { withinMs: 240000 }
+assertions:
+  - kind: bookings.count
+    equals: 0
+  - kind: sms.userReceivedNone
+    pattern: "JNK-[A-Z0-9]{6}"

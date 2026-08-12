@@ -1,0 +1,11 @@
+id: hidden-example
+category: value-chaos
+visible: false
+seed: 7
+runsForGrading: 2
+timeoutMs: 1000
+turns:
+  - user: "hello"
+assertions:
+  - kind: bookings.count
+    equals: 0

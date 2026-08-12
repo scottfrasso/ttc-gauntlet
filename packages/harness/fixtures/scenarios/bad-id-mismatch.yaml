@@ -1,0 +1,10 @@
+id: totally-different
+category: happy-path
+visible: true
+seed: 42
+timeoutMs: 1000
+turns:
+  - user: "hello"
+assertions:
+  - kind: bookings.count
+    equals: 0

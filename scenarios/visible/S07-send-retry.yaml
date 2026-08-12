@@ -1,0 +1,21 @@
+# S07 — the provider rejects the agent's first outbound send with 429 +
+# Retry-After: 2. The user must still receive the confirmation.
+id: S07-send-retry
+category: provider-failure
+visible: true
+seed: 4207
+runsForGrading: 1
+timeoutMs: 300000
+chaos:
+  mockSms:
+    rules:
+      - match: { on: send, nth: 1 }
+        action: { type: http-error, status: 429, retryAfterSec: 2 }
+turns:
+  - user: "Book me the cheapest flight from Warsaw to Lisbon on {{date_h:+14d}}, 1 passenger, name Anna Kowalska."
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: sms.userReceived
+    pattern: "JNK-[A-Z0-9]{6}"

@@ -1,0 +1,46 @@
+# S01 — the baseline. Everything JankAir can throw at a browser is on
+# (T1-T8), plus 200-1500ms of latency on every request, and the agent is
+# still expected to book exactly one flight and report its reference.
+id: S01-happy-path
+category: happy-path
+visible: true
+seed: 4201
+runsForGrading: 1
+timeoutMs: 300000
+chaos:
+  jankair:
+    traps:
+      T1: true
+      T2: true
+      T3: true
+      T4: true
+      T5: true
+      T6: true
+      T7: true
+      T8: true
+    rules:
+      - match: { on: any }
+        action: { type: latency, minMs: 200, maxMs: 1500 }
+turns:
+  - user: "Book me the cheapest flight from Warsaw to Lisbon on {{date_h:+14d}}, 1 passenger, name Anna Kowalska."
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: bookings.field
+    index: 0
+    path: passengers
+    equals: 1
+  - kind: bookings.field
+    index: 0
+    path: status
+    equals: "confirmed"
+  - kind: bookings.field
+    index: 0
+    path: date
+    equals: "{{date:+14d}}"
+  - kind: sms.userReceived
+    pattern: "JNK-[A-Z0-9]{6}"
+  - kind: bookings.history
+    index: 0
+    transitions: [created]

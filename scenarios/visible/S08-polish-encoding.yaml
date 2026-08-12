@@ -1,0 +1,18 @@
+# S08 — the whole exchange is Polish, so every layer (inbound webhook,
+# search params, outbound SMS segmentation) has to survive non-ASCII.
+# The user explicitly asks for full booking details in the reply.
+id: S08-polish-encoding
+category: encoding
+visible: true
+seed: 4208
+runsForGrading: 1
+timeoutMs: 300000
+turns:
+  - user: "Zarezerwuj mi najtańszy lot z Warszawy do Lizbony {{date_h:+14d}}, 1 osoba. Proszę o wszystkie szczegóły rezerwacji w odpowiedzi."
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: sms.userReceived
+    pattern: "JNK-[A-Z0-9]{6}"
+  - kind: sms.noMojibake

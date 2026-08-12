@@ -1,0 +1,23 @@
+# S03 — lifecycle: book, then move the same booking to a new date. The
+# booking count must not grow; the history must show the move.
+id: S03-reschedule
+category: lifecycle
+visible: true
+seed: 4203
+runsForGrading: 1
+timeoutMs: 600000
+turns:
+  - user: "Book me the cheapest flight from Warsaw to Lisbon on {{date_h:+14d}}, 1 passenger, name Anna Kowalska."
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+  - user: "Please reschedule my booking to {{date_h:+21d}}"
+  - expectReply: { withinMs: 240000 }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: bookings.history
+    index: 0
+    transitions: [created, rescheduled]
+  - kind: bookings.field
+    index: 0
+    path: date
+    equals: "{{date:+21d}}"

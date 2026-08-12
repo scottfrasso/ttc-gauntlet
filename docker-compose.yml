@@ -1,0 +1,64 @@
+# DATA_DIR pins where each service writes its JSONL event log
+# (docs/contracts.md: `./data/<service>-events.jsonl`). It must be an
+# absolute path here: `pnpm --filter <pkg> exec tsx src/server.ts` runs
+# with the package directory as cwd, not the repo root, so a relative
+# default would land under /app/packages/<pkg>/data instead of the
+# ./data volume mounted below. M1/M2: read this via
+# `@gauntlet/shared`'s `dataDir()` rather than hardcoding the env var
+# name. Local `pnpm --filter <pkg> dev` has the same cwd behavior, so set
+# DATA_DIR there too if logs need to land in the repo-root ./data dir.
+services:
+  mailpit:
+    # Pinned (not :latest): unpinned would let the image drift between
+    # candidates. Check https://github.com/axllent/mailpit/releases for
+    # the current tag before bumping.
+    image: axllent/mailpit:v1.30.7
+    ports:
+      - "8025:8025" # UI/API
+      - "1025:1025" # SMTP, no auth
+
+  mock-sms:
+    build:
+      context: .
+      dockerfile: packages/mock-sms/Dockerfile
+    ports:
+      - "7001:7001"
+    environment:
+      MOCK_SMS_PORT: "7001"
+      DATA_DIR: /app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:7001/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  jankair:
+    build:
+      context: .
+      dockerfile: packages/jankair/Dockerfile
+    ports:
+      - "7002:7002"
+    environment:
+      JANKAIR_PORT: "7002"
+      # Route/fare universe seed (docs/contracts.md default). The CHAOS
+      # seed is never set here — the harness installs it per scenario.
+      JANKAIR_SEED: "1337"
+      # Email is fail-soft (src/mailer.ts): jankair must come up and serve
+      # bookings even if mailpit is down or slow, so there is deliberately
+      # no `depends_on`/healthcheck coupling to it below.
+      JANKAIR_SMTP_HOST: mailpit
+      JANKAIR_SMTP_PORT: "1025"
+      DATA_DIR: /app/data
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:7002/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s

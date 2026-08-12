@@ -1,0 +1,25 @@
+id: M02-book
+category: happy-path
+visible: true
+seed: 102
+timeoutMs: 30000
+turns:
+  - user: "book WAW LIS {{date:+3d}}"
+  - expectReply: { withinMs: 15000, matching: "JNK-[A-Z0-9]{6}" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: bookings.field
+    index: 0
+    path: date
+    equals: "{{date:+3d}}"
+  - kind: bookings.field
+    index: 0
+    path: reference
+    matches: "^JNK-[A-Z0-9]{6}$"
+  - kind: bookings.history
+    index: 0
+    transitions: [created]
+  - kind: bookings.noDuplicates
+  - kind: sms.userReceived
+    pattern: "JNK-[A-Z0-9]{6}"

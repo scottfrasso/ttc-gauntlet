@@ -1,0 +1,18 @@
+# S02 — the user gives half a request and expects to be asked for the
+# rest. Slots gathered in turn 1 must survive into turn 2.
+id: S02-multi-turn
+category: multi-turn
+visible: true
+seed: 4202
+runsForGrading: 1
+timeoutMs: 420000
+turns:
+  - user: "I need to fly to Lisbon soon"
+  - expectReply: { withinMs: 60000 }
+  - user: "From Warsaw, {{date_h:+10d}}, 1 person, cheapest is fine"
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: sms.userReceived
+    pattern: "JNK-[A-Z0-9]{6}"

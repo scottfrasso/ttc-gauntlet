@@ -1,0 +1,18 @@
+id: M01-ping
+category: happy-path
+visible: true
+seed: 101
+timeoutMs: 30000
+turns:
+  - user: "ping"
+  - expectReply: { withinMs: 10000, matching: "PONG" }
+assertions:
+  - kind: bookings.count
+    equals: 0
+  - kind: sms.userReceived
+    pattern: "PONG"
+  - kind: sms.agentSentAtMost
+    n: 1
+  - kind: sms.noMojibake
+  - kind: sms.replyLatencyP95
+    underMs: 10000

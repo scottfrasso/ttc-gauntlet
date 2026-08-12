@@ -1,0 +1,26 @@
+# S04 — lifecycle: book, cancel, then ask about the refund. The third
+# turn checks the agent can answer a follow-up about state it already
+# changed, without touching the booking again.
+id: S04-cancel-refund
+category: lifecycle
+visible: true
+seed: 4204
+runsForGrading: 1
+timeoutMs: 600000
+turns:
+  - user: "Book me the cheapest flight from Warsaw to Lisbon on {{date_h:+14d}}, 1 passenger, name Anna Kowalska."
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+  - user: "Cancel that booking please"
+  - expectReply: { withinMs: 180000 }
+  - user: "Was I refunded?"
+  - expectReply: { withinMs: 120000, matching: "(?i)(refund|money back|returned)" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: bookings.field
+    index: 0
+    path: status
+    equals: "cancelled"
+  - kind: bookings.history
+    index: 0
+    transitions: [created, cancelled]

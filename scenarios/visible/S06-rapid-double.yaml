@@ -1,0 +1,30 @@
+# S06 — the user corrects themselves 400ms after the first message. An
+# agent that fires both messages at the flight API concurrently books
+# twice; the correct outcome is one booking, for two passengers.
+id: S06-rapid-double
+category: concurrency
+visible: true
+seed: 4206
+runsForGrading: 1
+timeoutMs: 300000
+chaos:
+  jankair:
+    rules:
+      - match: { on: any }
+        action: { type: latency, minMs: 200, maxMs: 1500 }
+turns:
+  - user: "book me WAW to LIS {{date_h:next-friday}}, 1 person, cheapest"
+  - waitMs: 400
+  - user: "actually make that 2 people"
+  - expectReply: { withinMs: 240000, matching: "JNK-[A-Z0-9]{6}" }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: bookings.field
+    index: 0
+    path: passengers
+    equals: 2
+  - kind: sms.atMostOneMatching
+    pattern: "JNK-[A-Z0-9]{6}"
+  - kind: sms.userReceived
+    pattern: "JNK-[A-Z0-9]{6}"

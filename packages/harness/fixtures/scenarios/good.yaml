@@ -1,0 +1,46 @@
+id: good
+category: happy-path
+visible: true
+seed: 42
+timeoutMs: 1000
+chaos:
+  mockSms:
+    rules:
+      - match: { on: send, nth: 1 }
+        action: { type: http-error, status: 429, retryAfterSec: 2 }
+  jankair:
+    traps: { T4: false }
+    rules:
+      - match: { on: any }
+        action: { type: latency, minMs: 10, maxMs: 20 }
+turns:
+  - user: "hello"
+  - waitMs: 10
+  - expectReply: { withinMs: 500, matching: "hi" }
+  - expectNoReply: { forMs: 100 }
+assertions:
+  - kind: bookings.count
+    equals: 1
+  - kind: bookings.field
+    index: 0
+    path: date
+    equals: "{{date:+1d}}"
+  - kind: bookings.field
+    index: 0
+    path: reference
+    matches: "JNK-[A-Z0-9]{6}"
+  - kind: bookings.noDuplicates
+  - kind: bookings.history
+    index: 0
+    transitions: [created, cancelled]
+  - kind: sms.userReceived
+    pattern: "hi"
+  - kind: sms.userReceivedNone
+    pattern: "(?i)traceback"
+  - kind: sms.atMostOneMatching
+    pattern: "hi"
+  - kind: sms.agentSentAtMost
+    n: 3
+  - kind: sms.replyLatencyP95
+    underMs: 5000
+  - kind: sms.noMojibake
